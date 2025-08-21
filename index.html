@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leyes Estatales de México</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --verde: #006847;
+            --rojo: #ce1126;
+            --blanco: #ffffff;
+            --gris-oscuro: #333333;
+            --gris-claro: #f5f5f5;
+            --sombra: 0 4px 12px rgba(0,0,0,0.15);
+            --transicion: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--gris-claro);
+            color: var(--gris-oscuro);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--verde) 0%, #00432c 100%);
+            color: var(--blanco);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--sombra);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><text x="50%" y="50%" font-size="12" text-anchor="middle" fill="white">MÉXICO</text></svg>');
+            background-repeat: repeat;
+            z-index: 0;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            gap: 1.5rem;
+        }
+        
+        .map-container {
+            flex: 1;
+            min-width: 300px;
+            background: var(--blanco);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--sombra);
+        }
+        
+        .info-panel {
+            flex: 1;
+            min-width: 300px;
+            background: var(--blanco);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--sombra);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .state {
+            fill: #ddd;
+            stroke: #fff;
+            stroke-width: 1.5px;
+            transition: var(--transicion);
+            cursor: pointer;
+        }
+        
+        .state:hover {
+            fill: #aaa;
+            stroke-width: 2.5px;
+        }
+        
+        .state-info {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .state-info.active {
+            display: block;
+        }
+        
+        .state-title {
+            color: var(--verde);
+            border-bottom: 3px solid var(--rojo);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .law-list {
+            list-style-type: none;
+            margin-top: 1rem;
+        }
+        
+        .law-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #eee;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+        
+        .law-list li::before {
+            content: "•";
+            color: var(--verde);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .state-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #eee, #ddd);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-style: italic;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--gris-oscuro) 0%, #222 100%);
+            color: var(--blanco);
+            margin-top: 2rem;
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .footer-links a {
+            color: var(--blanco);
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+        
+        .footer-links a:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .map-container, .info-panel {
+                width: 100%;
+            }
+        }
+        
+        .search-box {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .state-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+        
+        .state-button {
+            padding: 0.5rem;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transicion);
+            font-size: 0.9rem;
+        }
+        
+        .state-button:hover {
+            background: #ddd;
+            transform: translateY(-2px);
+        }
+        
+        .upload-guide {
+            background: white;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--sombra);
+        }
+        
+        .guide-steps {
+            margin-top: 1.5rem;
+        }
+        
+        .guide-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .step-number {
+            background: var(--verde);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .code-block {
+            background: #f7f7f7;
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+        
+        .note {
+            background: #fff9e6;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Leyes Estatales de México</h1>
+            <p class="subtitle">Consulta las leyes específicas de cada estado de la República Mexicana</p>
+            <div class="instructions">
+                <p>Selecciona un estado en el mapa o en la lista para conocer sus leyes específicas</p>
+            </div>
+        </div>
+    </header>
+    
+    <div class="upload-guide">
+        <h2><i class="fas fa-cloud-upload-alt"></i> Cómo subir esta página a GitHub</h2>
+        <div class="guide-steps">
+            <div class="guide-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Crear una cuenta en GitHub</h3>
+                    <p>Ve a <a href="https://github.com/" target="_blank">github.com</a> y crea una cuenta gratuita si aún no tienes una.</p>
+                </div>
+            </div>
+            
+            <div class="guide-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Crear un nuevo repositorio</h3>
+                    <p>Haz clic en el botón "+" en la esquina superior derecha y selecciona "New repository".</p>
+                    <div class="code-block">
+                        Nombre: leyes-mexico<br>
+                        Descripción: Página web sobre leyes estatales de México<br>
+                        Tipo: Público<br>
+                        Opción: "Add a README file"
+                    </div>
+                </div>
+            </div>
+            
+            <div class="guide-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Subir el archivo HTML</h3>
+                    <p>En tu repositorio, haz clic en "Add file" → "Upload files".</p>
+                    <p>Arrastra este archivo HTML o haz clic para seleccionarlo. Asegúrate de que se llame <strong>index.html</strong>.</p>
+                </div>
+            </div>
+            
+            <div class="guide-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Activar GitHub Pages</h3>
+                    <p>Ve a la pestaña "Settings" de tu repositorio, luego a "Pages" en el menú lateral.</p>
+                    <p>En "Source", selecciona la rama "main" y haz clic en "Save".</p>
+                </div>
+            </div>
+            
+            <div class="guide-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>Acceder a tu sitio web</h3>
+                    <p>Tu sitio estará disponible en:</p>
+                    <div class="code-block">https://[tu-usuario].github.io/leyes-mexico</div>
+                    <p>Reemplaza [tu-usuario] con tu nombre de usuario de GitHub.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="note">
+            <p><strong>Nota:</strong> Después de seguir estos pasos, puedes eliminar esta sección de instrucciones del código si lo deseas.</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="map-container">
+            <h2>Mapa de México</h2>
+            <div class="search-box">
+                <input type="text" id="state-search" placeholder="Buscar estado...">
+            </div>
+            <svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg">
+                <!-- Estados de México (simplificado) -->
+                <path id="son" class="state" d="M150,150 L250,150 L250,250 L150,250 Z" fill="#FF5733" data-state="Sonora"></path>
+                <path id="chih" class="state" d="M250,150 L350,150 L350,250 L250,250 Z" fill="#C70039" data-state="Chihuahua"></path>
+                <path id="bc" class="state" d="M100,50 L200,50 L200,150 L100,150 Z" fill="#900C3F" data-state="Baja California"></path>
+                <path id="bc-sur" class="state" d="M100,250 L200,250 L200,350 L100,350 Z" fill="#581845" data-state="Baja California Sur"></path>
+                <path id="sin" class="state" d="M250,250 L350,250 L350,350 L250,350 Z" fill="#FFC300" data-state="Sinaloa"></path>
+                <path id="dgo" class="state" d="M350,250 L450,250 L450,350 L350,350 Z" fill="#DAF7A6" data-state="Durango"></path>
+                <path id="nay" class="state" d="M250,350 L350,350 L350,450 L250,450 Z" fill="#FF5733" data-state="Nayarit"></path>
+                <path id="jal" class="state" d="M250,450 L350,450 L350,550 L250,550 Z" fill="#C70039" data-state="Jalisco"></path>
+                <path id="zac" class="state" d="M350,350 L450,350 L450,450 L350,450 Z" fill="#900C3F" data-state="Zacatecas"></path>
+                <path id="ags" class="state" d="M350,450 L450,450 L450,550 L350,550 Z" fill="#581845" data-state="Aguascalientes"></path>
+                <path id="gto" class="state" d="M350,550 L450,550 L450,650 L350,650 Z" fill="#FFC300" data-state="Guanajuato"></path>
+                <path id="qro" class="state" d="M450,550 L550,550 L550,650 L450,650 Z" fill="#DAF7A6" data-state="Querétaro"></path>
+                <path id="slp" class="state" d="M450,450 L550,450 L550,550 L450,550 Z" fill="#FF5733" data-state="San Luis Potosí"></path>
+                <path id="nl" class="state" d="M450,350 L550,350 L550,450 L450,450 Z" fill="#C70039" data-state="Nuevo León"></path>
+                <path id="tamps" class="state" d="M450,250 L550,250 L550,350 L450,350 Z" fill="#900C3F" data-state="Tamaulipas"></path>
+                <path id="coah" class="state" d="M350,150 L450,150 L450,250 L350,250 Z" fill="#581845" data-state="Coahuila"></path>
+                <path id="hgo" class="state" d="M450,650 L550,650 L550,750 L450,750 Z" fill="#FFC300" data-state="Hidalgo"></path>
+                <path id="edomex" class="state" d="M350,650 L450,650 L450,750 L350,750 Z" fill="#DAF7A6" data-state="Estado de México"></path>
+                <path id="cdmx" class="state" d="M350,750 L450,750 L450,850 L350,850 Z" fill="#FF5733" data-state="Ciudad de México"></path>
+                <path id="mor" class="state" d="M450,750 L550,750 L550,850 L450,850 Z" fill="#C70039" data-state="Morelos"></path>
+                <path id="pue" class="state" d="M450,850 L550,850 L550,950 L450,950 Z" fill="#900C3F" data-state="Puebla"></path>
+                <path id="tlax" class="state" d="M450,950 L550,950 L550,1050 L450,1050 Z" fill="#581845" data-state="Tlaxcala"></path>
+                <path id="ver" class="state" d="M550,850 L650,850 L650,950 L550,950 Z" fill="#FFC300" data-state="Veracruz"></path>
+                <path id="tab" class="state" d="M650,850 L750,850 L750,950 L650,950 Z" fill="#DAF7A6" data-state="Tabasco"></path>
+                <path id="camp" class="state" d="M750,850 L850,850 L850,950 L750,950 Z" fill="#FF5733" data-state="Campeche"></path>
+                <path id="yuc" class="state" d="M850,850 L950,850 L950,950 L850,950 Z" fill="#C70039" data-state="Yucatán"></path>
+                <path id="qroo" class="state" d="M950,850 L1050,850 L1050,950 L950,950 Z" fill="#900C3F" data-state="Quintana Roo"></path>
+                <path id="chia" class="state" d="M650,750 L750,750 L750,850 L650,850 Z" fill="#581845" data-state="Chiapas"></path>
+                <path id="oax" class="state" d="M550,750 L650,750 L650,850 L550,850 Z" fill="#FFC300" data-state="Oaxaca"></path>
+                <path id="gro" class="state" d="M450,650 L550,650 L550,750 L450,750 Z" fill="#DAF7A6" data-state="Guerrero"></path>
+                <path id="mic" class="state" d="M350,550 L450,550 L450,650 L350,650 Z" fill="#FF5733" data-state="Michoacán"></path>
+            </svg>
+            
+            <div class="state-grid">
+                <button class="state-button" data-state="Sonora">Sonora</button>
+                <button class="state-button" data-state="Chihuahua">Chihuahua</button>
+                <button class="state-button" data-state="Baja California">Baja California</button>
+                <button class="state-button" data-state="Jalisco">Jalisco</button>
+                <button class="state-button" data-state="Nuevo León">Nuevo León</button>
+                <button class="state-button" data-state="Ciudad de México">CDMX</button>
+                <!-- Más botones de estados -->
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h2 class="state-title">Selecciona un estado</h2>
+            <div class="state-info active">
+                <p>Haz clic en cualquier estado del mapa o en la lista para ver información sobre sus leyes específicas.</p>
+            </div>
+            
+            <!-- Información de ejemplo para algunos estados -->
+            <div id="info-son" class="state-info">
+                <div class="state-image">Imagen representativa de Sonora</div>
+                <h3>Sonora</h3>
+                <p>Legislación estatal principal:</p>
+                <ul class="law-list">
+                    <li>Constitución Política del Estado de Sonora</li>
+                    <li>Código Civil para el Estado de Sonora</li>
+                    <li>Código de Procedimientos Civiles para el Estado de Sonora</li>
+                    <li>Código Penal para el Estado de Sonora</li>
+                    <li>Ley de Educación del Estado de Sonora</li>
+                    <li>Ley de Protección Ambiental del Estado de Sonora</li>
+                </ul>
+            </div>
+            
+            <div id="info-chih" class="state-info">
+                <div class="state-image">Imagen representativa de Chihuahua</div>
+                <h3>Chihuahua</h3>
+                <p>Legislación estatal principal:</p>
+                <ul class="law-list">
+                    <li>Constitución Política del Estado de Chihuahua</li>
+                    <li>Código Civil para el Estado de Chihuahua</li>
+                    <li>Código de Procedimientos Civiles para el Estado de Chihuahua</li>
+                    <li>Código Penal para el Estado de Chihuahua</li>
+                    <li>Ley de Acceso de las Mujeres a una Vida Libre de Violencia</li>
+                    <li>Ley de Desarrollo Urbano del Estado de Chihuahua</li>
+                </ul>
+            </div>
+            
+            <div id="info-jal" class="state-info">
+                <div class="state-image">Imagen representativa de Jalisco</div>
+                <h3>Jalisco</h3>
+                <p>Legislación estatal principal:</p>
+                <ul class="law-list">
+                    <li>Constitución Política del Estado de Jalisco</li>
+                    <li>Código Civil del Estado de Jalisco</li>
+                    <li>Código de Procedimientos Civiles del Estado de Jalisco</li>
+                    <li>Código Penal del Estado de Jalisco</li>
+                    <li>Ley de Cultura del Estado de Jalisco</li>
+                    <li>Ley de Movilidad y Transporte del Estado de Jalisco</li>
+                </ul>
+            </div>
+            
+            <!-- Más información estatal aquí -->
+        </div>
+    </div>
+    
+    <footer>
+        <div class="footer-content">
+            <p>© 2023 - Leyes Estatales de México</p>
+            <p>Esta es una página de ejemplo. Para información legal precisa, consulta las fuentes oficiales de cada estado.</p>
+            <div class="footer-links">
+                <a href="#">Inicio</a>
+                <a href="#">Acerca de</a>
+                <a href="#">Contacto</a>
+                <a href="#">Privacidad</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const states = document.querySelectorAll('.state');
+            const stateButtons = document.querySelectorAll('.state-button');
+            const stateTitle = document.querySelector('.state-title');
+            const allStateInfo = document.querySelectorAll('.state-info');
+            const searchInput = document.getElementById('state-search');
+            
+            // Función para mostrar información de un estado
+            function showStateInfo(stateId) {
+                const infoId = `info-${stateId}`;
+                
+                // Ocultar toda la información
+                allStateInfo.forEach(info => {
+                    info.classList.remove('active');
+                });
+                
+                // Mostrar información del estado seleccionado
+                const selectedInfo = document.getElementById(infoId);
+                if (selectedInfo) {
+                    selectedInfo.classList.add('active');
+                    stateTitle.textContent = document.getElementById(stateId).getAttribute('data-state');
+                } else {
+                    // Si no hay información específica, mostrar mensaje
+                    allStateInfo[0].classList.add('active');
+                    stateTitle.textContent = 'Información no disponible';
+                }
+            }
+            
+            // Agregar event listeners a los estados del mapa
+            states.forEach(state => {
+                state.addEventListener('click', function() {
+                    const stateId = this.getAttribute('id');
+                    showStateInfo(stateId);
+                });
+            });
+            
+            // Agregar event listeners a los botones de estado
+            stateButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const stateName = this.getAttribute('data-state');
+                    const stateElement = document.querySelector(`.state[data-state="${stateName}"]`);
+                    
+                    if (stateElement) {
+                        const stateId = stateElement.getAttribute('id');
+                        showStateInfo(stateId);
+                        
+                        // Resaltar el estado en el mapa
+                        states.forEach(s => s.style.fill = '#ddd');
+                        stateElement.style.fill = '#FF5733';
+                    }
+                });
+            });
+            
+            // Funcionalidad de búsqueda
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                states.forEach(state => {
+                    const stateName = state.getAttribute('data-state').toLowerCase();
+                    if (stateName.includes(searchTerm)) {
+                        state.style.fill = '#FF5733';
+                    } else {
+                        state.style.fill = '#ddd';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
